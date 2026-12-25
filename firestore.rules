@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function bumps(field) { return request.resource.data[field] == resource.data[field] + 1; }
+    function statuses() { return ['Submitted', 'Pending', 'In Progress', 'Resolved']; }
+
+    match /stats/{d} { allow read: if true; allow write: if false; }
+
+    match /counters/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
+    match /families/{id} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.headName.size() between 2 and 80
+        && request.resource.data.members.size() <= 30
+        && request.resource.data.mobile.matches('^[6-9][0-9]{9}$');
+      allow update, delete: if false;
+    }
+
+    match /complaint_private/{id} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.complainantName.size() between 2 and 80;
+      allow update, delete: if false;
+    }
+
+    match /complaints/{id} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.flags == 0
+        && request.resource.data.description.size() between 10 and 2000
+        && request.resource.data.location.size() between 3 and 200
+        && request.resource.data.photos.size() between 1 and 4
+        && request.resource.data.keys().hasOnly(['id','ownerUid','publicName','category','description','location','mapsUrl','photos','status','flags','createdAt','lastUpdatedAt']);
+      // Only verified (Google-signed-in) residents can change status, and only status fields change.
+      allow update: if verified() && request.resource.data.status in statuses()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','lastUpdatedAt']);
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['flags']) && bumps('flags');
+      allow delete: if false;
+
+      match /updates/{u} {
+        allow read: if true;
+        allow create: if verified() && request.resource.data.keys().hasOnly(['by','byUid','type','status','text','photos','createdAt'])
+          && request.resource.data.byUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.status in statuses()
+          && request.resource.data.text.size() <= 1000;
+        allow update, delete: if false;
+      }
+
+      match /comments/{c} {
+        allow read: if true;
+        allow create: if signedIn() && request.resource.data.keys().hasOnly(['name','byUid','text','flags','createdAt'])
+          && request.resource.data.byUid == request.auth.uid
+          && request.resource.data.text.size() between 2 and 500
+          && request.resource.data.flags == 0
+          && request.resource.data.createdAt == request.time;
+        allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['flags']) && bumps('flags');
+        allow delete: if false;
+      }
+    }
+  }
+}

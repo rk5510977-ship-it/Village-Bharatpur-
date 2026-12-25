@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BHARATPUR VILLAGE | Digital Village Portal</title>
+<meta name="theme-color" content="#155eef">
+<meta name="description" content="Bharatpur village, Block Lodha, Aligarh, Uttar Pradesh. Register your family, report village problems with photographs, and track progress.">
+
+<meta property="og:title" content="BHARATPUR VILLAGE">
+<meta property="og:description" content="Our Village, Our Identity, Our Community.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home">BHARATPUR VILLAGE</a>
+  <nav aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#register">Register family</a>
+    <a href="#complaints">Complaints</a>
+    <a href="#location">Location</a>
+  </nav>
+  <button id="signin" class="btn small outline" type="button">Sign in</button>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <div>
+    <h1>Welcome to Bharatpur.</h1>
+    <p class="tagline">Our Village, Our Identity, Our Community.</p>
+    <a class="btn" href="#register">Register your family</a>
+    <a class="btn outline" href="#complaints">Report a problem</a>
+  </div>
+</section>
+
+<section id="about" class="block grid2">
+  <div>
+    <h2>About our village</h2>
+    <dl class="facts">
+      <dt>Village</dt><dd>Bharatpur</dd>
+      <dt>Block</dt><dd>Lodha</dd>
+      <dt>District</dt><dd>Aligarh</dd>
+      <dt>State</dt><dd>Uttar Pradesh</dd>
+      <dt>Country</dt><dd>India</dd>
+      <dt>Post office</dt><dd>Badhon</dd>
+    </dl>
+  </div>
+  <div>
+    <h2>Village statistics</h2>
+    <p class="meta">Updated automatically from the database.</p>
+    <div class="stats">
+      <div><b id="stat-families">–</b><span>Registered families</span></div>
+      <div><b id="stat-members">–</b><span>Registered members</span></div>
+      <div><b id="stat-males">–</b><span>Male members, where given</span></div>
+      <div><b id="stat-females">–</b><span>Female members, where given</span></div>
+      <div><b id="stat-complaints">–</b><span>Total complaints</span></div>
+      <div><b id="stat-pending">–</b><span>Pending or submitted</span></div>
+      <div><b id="stat-inProgress">–</b><span>In progress</span></div>
+      <div><b id="stat-resolved">–</b><span>Resolved</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="register" class="block">
+  <h2>Family registration</h2>
+  <p class="meta">Each family registers on its own. Phone numbers and family details are never shown publicly.</p>
+  <form id="family-form">
+    <label>Family head name <input name="headName" required minlength="2" maxlength="80"></label>
+    <label>Father's or husband's name <input name="fatherOrHusband" required maxlength="80"></label>
+    <label>House number <input name="houseNo" required maxlength="20"></label>
+    <label>Village address <input name="address" required maxlength="200"></label>
+    <label>Mobile number (private) <input name="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10 digits"></label>
+    <fieldset>
+      <legend>Other family members</legend>
+      <div id="members"></div>
+      <button type="button" id="add-member" class="link">Add another member</button>
+    </fieldset>
+    <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Register family</button>
+    <p id="family-msg" class="msg" role="status"></p>
+  </form>
+</section>
+
+<section id="complaints" class="block">
+  <h2>Report a village problem</h2>
+  <p class="meta">Anyone can report. Your complaint appears in the public feed straight away. Please keep faces, house numbers and personal papers out of photos.</p>
+  <form id="complaint-form">
+    <label>Your name (private, for the village record) <input name="complainantName" required minlength="2" maxlength="80"></label>
+    <label>Name to show publicly (optional) <input name="publicName" maxlength="40" placeholder="Leave blank to show as A village resident"></label>
+    <label>Category
+      <select name="category" required>
+        <option value="">Choose a category</option>
+        <option>Government water taps</option>
+        <option>Drinking water supply</option>
+        <option>Drainage and broken drains</option>
+        <option>Roads and streets</option>
+        <option>Street lights</option>
+        <option>Garbage and cleanliness</option>
+        <option>Government buildings</option>
+        <option>Other village development problems</option>
+      </select>
+    </label>
+    <label>Describe the problem <textarea name="description" required minlength="10" maxlength="2000"></textarea></label>
+    <label>Exact location or street name <input name="location" required minlength="3" maxlength="200"></label>
+    <label>Google Maps link of the problem (optional)
+      <div class="row">
+        <input name="mapsUrl" type="url" placeholder="https://maps.app.goo.gl/...">
+        <button type="button" id="locate" class="btn small outline dark">Use my location</button>
+      </div>
+      <span id="locate-msg" class="meta"></span>
+    </label>
+    <label>Photos of the problem (up to 4, under 5 MB each)
+      <input name="photos" type="file" accept="image/*" capture="environment" multiple required>
+    </label>
+    <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Submit complaint</button>
+    <p id="complaint-msg" class="msg" role="status"></p>
+  </form>
+
+  <div class="filters">
+    <select id="f-cat" aria-label="Filter by category">
+      <option value="">All categories</option>
+      <option>Government water taps</option>
+      <option>Drinking water supply</option>
+      <option>Drainage and broken drains</option>
+      <option>Roads and streets</option>
+      <option>Street lights</option>
+      <option>Garbage and cleanliness</option>
+      <option>Government buildings</option>
+      <option>Other village development problems</option>
+    </select>
+    <select id="f-status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option>Submitted</option><option>Pending</option><option>In Progress</option><option>Resolved</option>
+    </select>
+    <input id="f-q" type="search" placeholder="Search by ID, place or description" aria-label="Search complaints">
+  </div>
+  <p id="feed-count" class="meta" aria-live="polite"></p>
+  <div id="feed" class="feed"></div>
+</section>
+
+<section id="location" class="block grid2 location">
+  <div>
+    <h2>Our village location</h2>
+    <p>Village: Bharatpur<br>Block: Lodha<br>District: Aligarh<br>State: Uttar Pradesh<br>Country: India</p>
+    <a class="btn" href="https://maps.app.goo.gl/hFHwz7Gz7Da6YBzU9?g_st=ac" target="_blank" rel="noopener">OPEN BHARATPUR IN GOOGLE MAPS</a>
+  </div>
+  <img src="assets/location-card.png" alt="Bharatpur village location card showing Badhon post office and Aligarh 202140">
+</section>
+</main>
+
+<footer>
+  <p>BHARATPUR VILLAGE. Our Village – Our Pride.</p>
+  <p>Contact and suggestions: write to the village community through this site's complaint or comment sections.</p>
+</footer>
+</body>
+</html>
